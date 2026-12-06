@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+  namespace: streampulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: producer}
+  template:
+    metadata:
+      labels: {app: producer}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      terminationGracePeriodSeconds: 30   # time to commit offsets and leave the group
+      containers:
+        - name: producer
+          image: streampulse:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "streampulse.producer"]
+          envFrom:
+            - configMapRef: {name: streampulse-config}
+          ports:
+            - {name: metrics, containerPort: 8000}
+          livenessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}

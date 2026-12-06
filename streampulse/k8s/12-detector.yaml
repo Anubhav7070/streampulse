@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: detector
+  namespace: streampulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: detector}
+  template:
+    metadata:
+      labels: {app: detector}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      terminationGracePeriodSeconds: 30   # time to commit offsets and leave the group
+      containers:
+        - name: detector
+          image: streampulse:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "streampulse.detector"]
+          envFrom:
+            - configMapRef: {name: streampulse-config}
+          ports:
+            - {name: metrics, containerPort: 8000}
+          livenessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}

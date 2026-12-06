@@ -1,0 +1,35 @@
+# Aggregator max = 6 because the topic has 6 partitions. In one consumer
+# group, each partition goes to exactly one consumer, so a 7th pod would sit
+# idle. To scale further, add partitions first.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aggregator
+  namespace: streampulse
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: aggregator}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120   # avoid flapping -> avoid constant rebalances
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: streampulse
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: api}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

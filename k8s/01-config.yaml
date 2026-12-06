@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: streampulse-config
+  namespace: streampulse
+data:
+  KAFKA_BOOTSTRAP: "kafka:9092"
+  REDIS_URL: "redis://redis:6379/0"
+  USAGE_TOPIC: "usage-events"
+  ANOMALY_TOPIC: "usage-anomalies"
+  TOPIC_PARTITIONS: "6"
+  EVENTS_PER_SEC: "500"
+  NUM_SUBSCRIBERS: "10000"
+  NUM_TOWERS: "200"
+  SPIKE_PROBABILITY: "0.002"
+  EWMA_ALPHA: "0.1"
+  Z_THRESHOLD: "4.0"
+  WARMUP_EVENTS: "10"
+  MIN_ANOMALY_MB: "50"
+  BATCH_SIZE: "500"
+  METRICS_PORT: "8000"
